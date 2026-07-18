@@ -179,6 +179,12 @@ function apiEncryptCredentialEntry(#[\SensitiveParameter]$credential_cleartext, 
 // Validates the CSRF token provided matches the one in the users session
 function validateCSRFToken($token)
 {
+    if (!is_string($token) || empty($_SESSION['csrf_token'])) {
+        $_SESSION['alert_type'] = "warning";
+        $_SESSION['alert_message'] = "Your session has expired or is invalid. Please try again.";
+        header("Location: index.php");
+        exit();
+    }
     if (hash_equals($token, $_SESSION['csrf_token'])) {
         return true;
     } else {
